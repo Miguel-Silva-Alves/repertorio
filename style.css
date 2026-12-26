@@ -1,0 +1,42 @@
+:root{--fundo:#f3f5f4;--painel:#fff;--texto:#1b2421;--fraco:#5a6863;--borda:#cfd8d4;--cor:#1f6f5c;--sobre:#fff;--erro:#a32626}
+@media (prefers-color-scheme:dark){:root{--fundo:#141a18;--painel:#1d2522;--texto:#e6ece9;--fraco:#9daca6;--borda:#3a4742;--cor:#6cc7ad;--sobre:#10201b;--erro:#ff9a9a}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--fundo);color:var(--texto);font:16px/1.5 system-ui,sans-serif}
+header{max-width:1100px;margin:auto;padding:16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+h1{font-size:1.4rem;margin:0}
+h2{font-size:1.1rem;margin:0}
+a{color:var(--cor)}
+#conta{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#repo-nome,.conta,.dica,.vazio{color:var(--fraco);font-size:.9rem;font-weight:400}
+main{max-width:1100px;margin:auto;padding:0 16px 32px}
+#tela-app{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+#tela-config{max-width:600px}
+.painel{background:var(--painel);border:1px solid var(--borda);border-radius:10px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
+.painel p,.painel ol,.painel ul{margin:0}
+#biblioteca.soltar{outline:3px dashed var(--cor);outline-offset:-6px}
+.topo,.linha{display:flex;gap:8px;align-items:center}
+.topo{justify-content:space-between}
+.linha select{flex:1;min-width:0}
+label{display:grid;gap:4px}
+.check{display:flex;gap:8px;align-items:center}
+button,input,select{font:inherit;color:inherit;border:1px solid var(--borda);border-radius:7px;background:var(--painel);padding:8px 12px;min-height:42px}
+input:not([type=checkbox]){width:100%}
+input[type=checkbox]{min-height:0;width:18px;height:18px;accent-color:var(--cor)}
+button{cursor:pointer;white-space:nowrap}
+button:hover:not(:disabled){border-color:var(--cor)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--cor);outline-offset:2px}
+.primario{background:var(--cor);color:var(--sobre);border-color:var(--cor);font-weight:600}
+#lista-musicas,#lista-sel{list-style:none;padding:0;max-height:60vh;overflow:auto}
+li.item{display:flex;gap:6px;align-items:center;padding:6px 2px;border-top:1px solid var(--borda)}
+li.item:first-child{border-top:0}
+.titulo{flex:1;min-width:0;overflow-wrap:anywhere}
+.item button{padding:4px 10px;min-height:38px;min-width:38px}
+#lista-sel .item[draggable]{cursor:grab}
+.arrastando{opacity:.4}
+.num{color:var(--fraco);min-width:1.7em;text-align:right;font-variant-numeric:tabular-nums}
+.sumiu{color:var(--erro)}
+#aviso{position:sticky;top:8px;z-index:2;max-width:1068px;margin:0 auto 12px;padding:10px 14px;border:1px solid var(--cor);border-radius:8px;background:var(--painel);white-space:pre-line}
+#aviso.erro{border-color:var(--erro);color:var(--erro)}
+@media(max-width:760px){#tela-app{grid-template-columns:1fr}#lista-musicas{max-height:45vh}#lista-sel{max-height:none}#aviso{margin:0 16px 12px}}
