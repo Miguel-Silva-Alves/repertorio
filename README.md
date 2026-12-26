@@ -18,6 +18,9 @@ Roda todo no navegador: não tem servidor nem build.
    repositório e a permissão **Contents: Read and write**.
 3. Abra o site e informe o repositório e o token.
 
+Para usar em outro aparelho, clique em "Conectar outro aparelho" e leia o QR code ou abra o link nele.
+O link contém o token, então trate como uma senha.
+
 O token fica no `localStorage` do navegador. Nunca coloque o token no código.
 
 ## Rodar localmente

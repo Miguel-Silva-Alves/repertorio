@@ -15,6 +15,7 @@
   <h1>Repertório</h1>
   <div id="conta" hidden>
     <span id="repo-nome"></span>
+    <button id="aparelho" type="button">Conectar outro aparelho</button>
     <button id="recarregar" type="button">Atualizar</button>
     <button id="sair" type="button">Sair</button>
   </div>
@@ -59,8 +60,9 @@
       <h2 id="t-rep">Repertório <span id="total-sel" class="conta"></span></h2>
       <button id="novo" type="button">Novo</button>
     </div>
+    <label for="salvos">Repertórios salvos</label>
     <div class="linha">
-      <select id="salvos" aria-label="Abrir repertório salvo"></select>
+      <select id="salvos"></select>
       <button id="excluir-rep" type="button">Excluir</button>
     </div>
     <input id="nome" placeholder="Nome do repertório" aria-label="Nome do repertório" maxlength="80">
@@ -71,8 +73,20 @@
       <button id="gerar" type="button" class="primario">Gerar PDF</button>
       <button id="salvar" type="button">Salvar repertório</button>
     </div>
+    <p id="estado" class="dica"></p>
   </section>
 </main>
+<dialog id="dlg-aparelho" aria-labelledby="t-apar">
+  <h2 id="t-apar">Conectar outro aparelho</h2>
+  <p>Aponte a câmera do celular para o código, ou copie o link e abra no outro aparelho. Só precisa fazer isso uma vez em cada um.</p>
+  <div id="qr"></div>
+  <p class="dica">Este código contém o seu token: quem abrir poderá ver, enviar e apagar músicas. Não publique nem mande em grupos.</p>
+  <div class="linha">
+    <button id="copiar-link" type="button" class="primario">Copiar link</button>
+    <button id="fechar-aparelho" type="button">Fechar</button>
+  </div>
+</dialog>
+<script src="vendor/qrcode.js"></script>
 <script src="vendor/pdf-lib.min.js"></script>
 <script type="module" src="js/app.js"></script>
 </body>

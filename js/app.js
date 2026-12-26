@@ -5,6 +5,7 @@ const $ = (id) => document.getElementById(id);
 const PASTA_PDF = 'musicas/';
 const PASTA_REP = 'repertorios/';
 const LIMITE_MB = 35;
+const REPO_VALIDO = /^[\w.-]+\/[\w.-]+$/;
 const CHAVE_CFG = 'repertorio:config';
 const CHAVE_RASCUNHO = 'repertorio:rascunho';
 
@@ -132,6 +133,15 @@ function desenharRepertorio() {
   $('salvos').disabled = ocupado;
   $('excluir-rep').disabled = ocupado || !salvos.has(atual.arquivo);
   $('gerar').disabled = $('salvar').disabled = ocupado || n === 0;
+  desenharEstado();
+}
+
+function desenharEstado() {
+  const salvo = salvos.has(atual.arquivo);
+  let texto = '';
+  if (temMudancas()) texto = salvo ? 'Mudanças ainda não salvas.' : 'Repertório ainda não salvo.';
+  else if (salvo) texto = 'Salvo com a ordem das músicas. Abre em qualquer aparelho conectado.';
+  $('estado').textContent = texto;
 }
 
 /* ---------- conexão ---------- */
@@ -167,6 +177,46 @@ async function conectar({ nome, token }) {
   if (Array.isArray(rascunho?.musicas)) atual = { ...atual, ...rascunho };
   await carregar();
   if (!privado) avisar('Atenção: este repositório é público, então qualquer pessoa pode ver os PDFs. Para esconder, mude para privado nas configurações dele no GitHub.', true);
+}
+
+/* ---------- outros aparelhos ---------- */
+
+// Os dados vão depois do #, parte do endereço que o navegador não envia ao servidor.
+function linkDeConexao() {
+  const { nome, token } = ler(CHAVE_CFG);
+  return `${location.origin}${location.pathname}#${new URLSearchParams({ repo: nome, token })}`;
+}
+
+function mostrarAparelho() {
+  const qr = globalThis.qrcode(0, 'M');
+  qr.addData(linkDeConexao());
+  qr.make();
+  $('qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 16, scalable: true });
+  $('copiar-link').textContent = 'Copiar link';
+  $('dlg-aparelho').showModal();
+}
+
+/** Lê os dados do link de conexão e tira o token do endereço e do histórico. */
+function lerLink() {
+  const dados = new URLSearchParams(location.hash.slice(1));
+  const nome = dados.get('repo');
+  const token = dados.get('token');
+  if (!token) return null;
+  history.replaceState(null, '', location.pathname);
+  return REPO_VALIDO.test(nome ?? '') ? { nome, token } : null;
+}
+
+function iniciar() {
+  const salva = ler(CHAVE_CFG);
+  const link = lerLink();
+  const aceito = link && confirm(`Conectar este aparelho ao repositório ${link.nome}?`);
+  const cfg = aceito ? link : salva;
+  if (cfg?.nome && cfg?.token) {
+    $('cfg-repo').value = cfg.nome;
+    executar(() => conectar(cfg));
+  } else {
+    desenhar();
+  }
 }
 
 /* ---------- músicas ---------- */
@@ -303,7 +353,7 @@ $('form-config').onsubmit = (e) => {
   e.preventDefault();
   const nome = $('cfg-repo').value.trim()
     .replace(/^https?:\/\/github\.com\//, '').replace(/\/+$/, '').replace(/\.git$/, '');
-  if (!/^[\w.-]+\/[\w.-]+$/.test(nome)) return avisar('Use o formato usuario/repositorio.', true);
+  if (!REPO_VALIDO.test(nome)) return avisar('Use o formato usuario/repositorio.', true);
   const token = $('cfg-token').value.trim();
   executar(async () => {
     await conectar({ nome, token });
@@ -319,11 +369,26 @@ $('sair').onclick = async () => {
   location.reload();
 };
 
+$('aparelho').onclick = mostrarAparelho;
+$('fechar-aparelho').onclick = () => $('dlg-aparelho').close();
+$('dlg-aparelho').onclose = () => $('qr').replaceChildren();
+$('copiar-link').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(linkDeConexao());
+    $('copiar-link').textContent = 'Copiado';
+  } catch {
+    $('copiar-link').textContent = 'Não deu para copiar';
+  }
+};
+// Link aberto em uma aba que já estava no site.
+window.addEventListener('hashchange', () => { if (!ocupado) iniciar(); });
+
 $('recarregar').onclick = () => executar(carregar);
 $('busca').oninput = desenharBiblioteca;
 $('nome').oninput = () => {
   atual.nome = $('nome').value;
   localStorage.setItem(CHAVE_RASCUNHO, JSON.stringify(atual));
+  desenharEstado();
 };
 $('novo').onclick = () => trocar('');
 $('salvos').onchange = () => trocar($('salvos').value);
@@ -364,10 +429,4 @@ window.addEventListener('drop', (e) => {
   if (repo && lista.length) executar(() => enviar(lista));
 });
 
-const cfg = ler(CHAVE_CFG);
-if (cfg?.nome && cfg?.token) {
-  $('cfg-repo').value = cfg.nome;
-  executar(() => conectar(cfg));
-} else {
-  desenhar();
-}
+iniciar();
